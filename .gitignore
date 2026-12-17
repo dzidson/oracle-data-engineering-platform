@@ -1,28 +1,103 @@
-# system
-.DS_Store
-Thumbs.db
+# SECURITY / CREDENTIALS
 
-# edytory / IDE
-*.iml
-.idea/
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.sso
+*.p12
+*.jks
+*.keystore
+*.wallet
+credentials.json
+secrets.json
+wallet/
+
+# ORACLE / SQLCL
+
+.dbtools/
+.sqlcl/
+.oracle/
+tnsnames.ora
+sqlnet.ora
+login.sql
+
+# Database exports
+*.dmp
+*.ctl
+*.dbf
+
+# CLAUDE CODE / MCP
+
+.mcp.json
+.claude/settings.local.json
+
+# VS CODE / IDE
+
 .vscode/
+.idea/
+.history/
+*.code-workspace
 
-# tymczasowe
+# LOGS / TEMPORARY FILES
+
 *.log
 *.tmp
+*.temp
 *.bak
+*.old
+*.swp
+*.trace
+logs/
+tmp/
+temp/
 
-# dane wra¿liwe / lokalne
-*.env
-*.credentials
-*.password
-*.key
+# ETL / GENERATED DATA
+data/raw/
+data/output/
+data/archive/
+exports/
+output/
+backup/
+backups/
 
-# dumpy / exporty
-*.dmp
-*.sql~
+# PYTHON (future ETL integration)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
 
-# pliki generowane
-*.csv
-*.xlsx
-/output/
+
+# OPERATING SYSTEM
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI development tools
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+
+.claude/
+.codex/
+.cursor/
+.cursorrules
+
+# MCP configuration
+.mcp.json
+.mcp.json.example
+
+# GitHub Copilot configuration
+.github/copilot-instructions.md
+.github/instructions/
+
+# Local IDE configuration
+.vscode/
+.history/
+*.code-workspace
