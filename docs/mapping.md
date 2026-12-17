@@ -1,4 +1,4 @@
-2# Dokumentacja mapowania ETL – Mini hurtownia STAR
+# Dokumentacja mapowania ETL – Mini hurtownia STAR
 
 ## 1. Cel dokumentu
 Dokument opisuje mapowanie danych z tabeli staging `stg_sales_raw`

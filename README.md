@@ -22,11 +22,17 @@ wymiarów (DIM) oraz tabelę faktów (FACT).
 
 ## Struktura repozytorium
 
-- `sql/schema` – definicje tabel (STAGING, DIM, FACT)
-- `sql/data` – dane testowe (INSERT do stagingu)
-- `sql/packages` – logika ETL (pakiety PL/SQL)
-- `sql/scripts` – skrypty uruchomieniowe / demo
+- `database/admin` – skrypty administracyjne (DIRECTORY, uprawnienia; uruchamiane przez DBA)
+- `database/etl/tables` – tabele techniczne frameworku ETL (parametry, logi)
+- `database/etl/seed` – dane początkowe (parametry ETL)
+- `database/etl/packages` – logika ETL (pakiety PL/SQL)
+- `database/staging/tables` – tabele stagingowe (STG)
+- `database/warehouse/tables` – tabele wymiarów i faktów (DIM, FACT)
+- `database/deployment` – skrypt instalacyjny z kolejnością wdrażania
+- `tests/database` – skrypty testowe SQL / PL/SQL
 - `docs` – dokumentacja projektu i opis modelu
+
+Każdy obiekt bazodanowy znajduje się w osobnym pliku nazwanym tak jak obiekt.
 
 
 ## Warstwa STAGING
@@ -50,11 +56,24 @@ Celem stagingu jest:
 
 ## Uruchomienie projektu
 
-1. Utwórz użytkownika w Oracle (np. `etl_user`)
-2. Uruchom skrypty z katalogu `sql/schema`
-3. Załaduj dane testowe z `sql/data`
-4. Skompiluj pakiety ETL z `sql/packages`
-5. Uruchom skrypt demo z `sql/scripts`
+1. Utwórz użytkownika w Oracle (np. `etl_user`).
+2. Jako DBA uruchom `database/admin/create_directory_d_etl_log.sql`
+   (katalog `C:\etl\log` musi istnieć na serwerze bazy).
+3. Jako `etl_user` uruchom skrypt instalacyjny:
+
+   ```sql
+   @database/deployment/install.sql
+   ```
+
+   Skrypt tworzy obiekty w kolejności zależności i na końcu
+   sprawdza obiekty nieprawidłowe oraz błędy kompilacji.
+4. Testy loggera znajdują się w `tests/database/etl`.
+
+## Stan projektu
+
+- Zaimplementowane: tabele modelu STAR i stagingu, parametry ETL,
+  logowanie do plików (`etl_logger_pkg`, `etl_util_pkg`).
+- W trakcie: proces ładowania hurtowni (`etl_sales_pkg` – obecnie tylko specyfikacja).
 
 ## Cele projektu
 
