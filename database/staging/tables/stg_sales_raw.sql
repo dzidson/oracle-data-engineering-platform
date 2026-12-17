@@ -5,8 +5,8 @@ CREATE TABLE stg_sales_raw (
     customer_email VARCHAR2(200),
     product_code   VARCHAR2(50),
     product_name   VARCHAR2(200),
-    quantity       NUMBER,
-    unit_price     NUMBER,
+    quantity       NUMBER(12,2),
+    unit_price     NUMBER(12,2),
     store_name     VARCHAR2(200),
     -- kolumny techniczne 
     load_id        NUMBER, --ktora paczka jest ładowana
