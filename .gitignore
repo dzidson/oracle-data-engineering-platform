@@ -1,5 +1,4 @@
 # SECURITY / CREDENTIALS
-
 .env
 .env.*
 !.env.example
@@ -16,7 +15,6 @@ secrets.json
 wallet/
 
 # ORACLE / SQLCL
-
 .dbtools/
 .sqlcl/
 .oracle/
@@ -24,25 +22,32 @@ tnsnames.ora
 sqlnet.ora
 login.sql
 
-# Database exports
 *.dmp
-*.ctl
 *.dbf
 
-# CLAUDE CODE / MCP
+# LOCAL AI CONFIGURATION
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+
+.claude/
+.codex/
+.cursor/
+.cursorrules
 
 .mcp.json
-.claude/settings.local.json
+.mcp.json.example
 
-# VS CODE / IDE
+.github/copilot-instructions.md
+.github/instructions/
 
+# IDE / EDITORS
 .vscode/
 .idea/
 .history/
 *.code-workspace
 
 # LOGS / TEMPORARY FILES
-
 *.log
 *.tmp
 *.temp
@@ -50,6 +55,7 @@ login.sql
 *.old
 *.swp
 *.trace
+
 logs/
 tmp/
 temp/
@@ -63,41 +69,45 @@ output/
 backup/
 backups/
 
-# PYTHON (future ETL integration)
+# PYTHON
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+dist/
+build/
 
+# AIRFLOW
+airflow.db
+airflow.db-*
+airflow.cfg
+airflow-webserver.pid
+webserver_config.py
+
+# NODE.JS / NEXT.JS
+node_modules/
+.next/
+out/
+.turbo/
+.vercel/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# DOCKER / LOCAL INFRASTRUCTURE
+docker-compose.override.yml
+compose.override.yml
+docker-data/
 
 # OPERATING SYSTEM
-
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# AI development tools
-CLAUDE.md
-CLAUDE.local.md
-AGENTS.md
-
-.claude/
-.codex/
-.cursor/
-.cursorrules
-
-# MCP configuration
-.mcp.json
-.mcp.json.example
-
-# GitHub Copilot configuration
-.github/copilot-instructions.md
-.github/instructions/
-
-# Local IDE configuration
-.vscode/
-.history/
-*.code-workspace
