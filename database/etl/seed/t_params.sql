@@ -29,3 +29,29 @@ EXCEPTION
         NULL;
 END;
 /
+
+-- Osobny MERGE: w bloku wyżej duplikat pierwszego parametru pominąłby kolejne
+MERGE INTO t_params tp
+USING (
+    SELECT
+        'LOG_LEVEL'                                                       AS param_name,
+        'DEBUG'                                                           AS param_value,
+        'Minimalny poziom logowania: DEBUG / INFO / WARNING / ERROR'      AS param_desc
+    FROM
+        dual
+) src ON ( tp.param_name = src.param_name )
+WHEN NOT MATCHED THEN
+INSERT (
+    param_name,
+    param_value,
+    param_desc,
+    is_active,
+    created_at )
+VALUES
+    ( src.param_name,
+      src.param_value,
+      src.param_desc,
+      'Y',
+      sysdate );
+
+COMMIT;

@@ -1,20 +1,20 @@
 CREATE OR REPLACE PACKAGE etl_util_pkg AS
+    -- Wyjątki publiczne, żeby wywołujący mógł je złapać po nazwie
+    e_param_not_found EXCEPTION;
+    e_param_inactive EXCEPTION;
+    PRAGMA exception_init ( e_param_not_found, -20001 );
+    PRAGMA exception_init ( e_param_inactive, -20002 );
     FUNCTION get_param (
-        p_param_name VARCHAR2
+        p_param_name IN VARCHAR2
     ) RETURN VARCHAR2;
 
-    FUNCTION get_log_file_id (
-        p_file_name IN VARCHAR2,
-        p_log_type  IN VARCHAR2
-    ) RETURN NUMBER;
+    -- Wywoływać wyłącznie w sekcji EXCEPTION
+    FUNCTION format_error RETURN VARCHAR2;
 
 END etl_util_pkg;
 /
 
 CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
-
-    e_bad_param EXCEPTION;
-    e_active_no EXCEPTION;
 
     FUNCTION get_param (
         p_param_name IN VARCHAR2
@@ -34,54 +34,21 @@ CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
             tp.param_name = p_param_name;
 
         IF v_active = 'N' THEN
-            RAISE e_active_no;
+            raise_application_error(-20002, 'Parameter is inactive: ' || p_param_name);
         END IF;
         RETURN v_param_value;
     EXCEPTION
-        WHEN e_active_no THEN
-            dbms_output.put_line('e_active_no: '
-                                 || p_param_name
-                                 || ' jest nieaktywny');
-            RAISE;
         WHEN no_data_found THEN
-            dbms_output.put_line('e_bad_param: '
-                                 || p_param_name
-                                 || ' ERROR CODE: '
-                                 || sqlcode
-                                 || ' MESSAGE: '
-                                 || sqlerrm);
-
-            RAISE e_bad_param;
-        WHEN OTHERS THEN
-            dbms_output.put_line('ERROR CODE: '
-                                 || sqlcode
-                                 || ' MESSAGE: '
-                                 || sqlerrm);
-            RAISE;
+            raise_application_error(-20001, 'Parameter not found: ' || p_param_name);
     END get_param;
 
-    FUNCTION get_log_file_id (
-        p_file_name IN VARCHAR2,
-        p_log_type  IN VARCHAR2
-    ) RETURN NUMBER IS
-        v_id t_log_file.log_file_id%TYPE;
+    FUNCTION format_error RETURN VARCHAR2 IS
     BEGIN
-        SELECT
-            lf.log_file_id
-        INTO v_id
-        FROM
-            t_log_file lf
-        WHERE
-                lf.log_type = p_log_type
-            AND lf.file_name = p_file_name;
-
-        RETURN v_id;
-    EXCEPTION
-        WHEN no_data_found THEN
-            RETURN NULL;
-        WHEN OTHERS THEN
-            RETURN NULL;
-    END get_log_file_id;
+        -- FORMAT_ERROR_STACK zawiera już kod ORA-xxxxx i treść błędu
+        RETURN substr(rtrim(dbms_utility.format_error_stack, chr(10))
+                      || ' | BACKTRACE: '
+                      || rtrim(dbms_utility.format_error_backtrace, chr(10)), 1, 4000);
+    END format_error;
 
 END etl_util_pkg;
 /

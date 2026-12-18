@@ -17,7 +17,7 @@ ALTER TABLE t_log_file
 ADD CONSTRAINT pk_t_log_file PRIMARY KEY (log_file_id);
 
 ALTER TABLE t_log_file
-ADD CONSTRAINT ck_t_log_file_type CHECK (log_type IN ('DEBUG','ERROR'));
+ADD CONSTRAINT ck_t_log_file_type CHECK (log_type IN ('DEBUG','INFO','WARNING','ERROR'));
 
 ALTER TABLE t_log_file
 ADD CONSTRAINT ck_t_log_file_status CHECK (status IN ('CREATED','WRITTEN','FAILED'));
