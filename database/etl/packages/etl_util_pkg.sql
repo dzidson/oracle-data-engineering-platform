@@ -1,4 +1,9 @@
 CREATE OR REPLACE PACKAGE etl_util_pkg AS
+    -- Historia zmian:
+    -- PS 2026-04-04 Utworzenie pakietu.
+    -- PS 2026-12-18 Dodane format_error i wyjątki -20001/-20002; get_log_file_id przeniesione do etl_logger_pkg.
+    -- PS 2026-12-18 get_param na SELECT INTO; backtrace w format_error bez końcowego znaku nowej linii.
+
     -- Wyjątki publiczne, żeby wywołujący mógł je złapać po nazwie
     e_param_not_found EXCEPTION;
     e_param_inactive EXCEPTION;

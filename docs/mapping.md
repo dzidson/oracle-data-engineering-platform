@@ -42,14 +42,28 @@ wymiary ładowane są przez MERGE, fakt chroni `UNIQUE (source_system, src_sale_
 
 ## 4. Walidacje wejściowe (STAGING)
 
-- `src_sale_id` NOT NULL  
-- `source_system` NOT NULL  
-- `sale_date` NOT NULL  
-- `customer_email` NOT NULL  
-- `product_code` NOT NULL  
-- `quantity > 0`  
-- `unit_price > 0`  
-- brak duplikatu `(source_system, src_sale_id)` w paczce i w `FACT_SALES`
+Reguły są zaimplementowane w jednym miejscu: widok `v_stg_sales_checked`
+(kolumna `reject_reason`; NULL = wiersz poprawny). Wiersz dostaje kod
+pierwszej niespełnionej reguły, w kolejności z tabeli:
+
+| Reguła (po TRIM) | `reject_reason` |
+|---|---|
+| `src_sale_id` NOT NULL | `MISSING_SRC_SALE_ID` |
+| `source_system` NOT NULL | `MISSING_SOURCE_SYSTEM` |
+| `sale_date` NOT NULL | `MISSING_SALE_DATE` |
+| `customer_email` NOT NULL | `MISSING_CUSTOMER_EMAIL` |
+| `customer_email` zawiera `@` | `INVALID_CUSTOMER_EMAIL` |
+| `product_code` NOT NULL | `MISSING_PRODUCT_CODE` |
+| `quantity` NOT NULL i `> 0` | `INVALID_QUANTITY` |
+| `unit_price` NOT NULL i `> 0` | `INVALID_UNIT_PRICE` |
+| klucz `(source_system, src_sale_id)` występuje w paczce więcej niż raz | `DUPLICATE_IN_LOAD` (odrzucane wszystkie kopie) |
+| klucz istnieje w `FACT_SALES` z **innej** paczki | `DUPLICATE_IN_FACT` |
+
+Klucz istniejący w `FACT_SALES` z **tej samej** paczki to ponowne
+uruchomienie – wiersz nie jest odrzucany, tylko pomijany przy ładowaniu faktu.
+
+Pusta paczka (brak wierszy dla `load_id`) kończy proces błędem `-20020`.
+`store_name` nie jest ładowany (brak wymiaru sklepu).
 
 ## 5. Mapowanie STAGING -> DIM_CUSTOMER
 
@@ -68,9 +82,10 @@ Klucze
 | (system) | updated_at | SYSDATE przy zmianie atrybutów |
 
 ### Reguły (SCD Type 1)
-- deduplikacja po `customer_id`
+- deduplikacja po `customer_id`; przy kilku wierszach klienta w paczce wygrywa najnowsza `sale_date`
 - klient nie istnieje -> insert nowego rekordu
 - klient istnieje i atrybuty się zmieniły -> update atrybutów i `updated_at`
+  (NULL w źródle nie nadpisuje istniejącej wartości)
 - klient istnieje bez zmian -> brak operacji
 - SCD Type 2 planowane jako osobny etap
 
@@ -87,11 +102,11 @@ Klucze
 |---------------|--------------------|------------------------|
 | product_code | product_id | TRIM |
 | product_name | product_name | TRIM |
-| (opcjonalnie) | category | wartość domyślna / reguła |
+| (stała) | category | 'UNKNOWN' |
 | (system) | updated_at | SYSDATE przy zmianie atrybutów |
 
 ### Reguły (SCD Type 1)
-- deduplikacja po `product_id`
+- deduplikacja po `product_id`; przy kilku wierszach produktu w paczce wygrywa najnowsza `sale_date`
 - brak produktu -> insert do DIM_PRODUCT
 - produkt istnieje i atrybuty się zmieniły -> update atrybutów i `updated_at`
 
@@ -106,13 +121,13 @@ Klucz
 
 | STAGING COLUMN | DIM_DATE COLUMN | Transformacja / Reguła |
 |---------------|-----------------|------------------------|
-| sale_date | calendar_date | bez zmian |
+| sale_date | calendar_date | TRUNC(sale_date) |
 | sale_date | date_key | TO_NUMBER(TO_CHAR(sale_date, 'YYYYMMDD')) |
 | sale_date | year | EXTRACT(YEAR FROM sale_date) |
 | sale_date | month | EXTRACT(MONTH FROM sale_date) |
-| sale_date | month_name | TO_CHAR(sale_date, 'MONTH') |
+| sale_date | month_name | TO_CHAR(sale_date, 'FMMonth', 'NLS_DATE_LANGUAGE=ENGLISH') |
 | sale_date | day | EXTRACT(DAY FROM sale_date) |
-| sale_date | day_of_week | TO_CHAR(sale_date, 'DAY') |
+| sale_date | day_of_week | TO_CHAR(sale_date, 'FMDay', 'NLS_DATE_LANGUAGE=ENGLISH') |
 | sale_date | is_weekend | CASE WHEN TO_CHAR(sale_date,'DY','NLS_DATE_LANGUAGE=ENGLISH') IN ('SAT','SUN') THEN 'Y' ELSE 'N' END |
 
 ### Reguły
@@ -148,15 +163,17 @@ Tabela docelowa: `FACT_SALES`
 
 ### Reguły
 - FACT ładowany po wymiarach
-- brak lookupu do któregokolwiek wymiaru -> rekord odrzucony do `stg_sales_rejected`
-- rekord już istniejący w FACT_SALES (ten sam `source_system`, `src_sale_id`) -> pomijany
+- poprawny wiersz bez lookupu do wymiaru -> błąd spójności `-20021`, cała paczka wycofana
+  (wymiary są ładowane z tych samych poprawnych wierszy, więc w normalnym przebiegu nie występuje)
+- rekord już istniejący w FACT_SALES z tej samej paczki (ponowne uruchomienie) -> pomijany
 
 ## 9. Rekordy odrzucone (STG_SALES_REJECTED)
 
 Tabela: `stg_sales_rejected`
 
 - zawiera pełną kopię kolumn surowego wiersza ze `stg_sales_raw`
-- `reject_reason` – powód odrzucenia (np. `QUANTITY_NOT_POSITIVE`, `MISSING_CUSTOMER_EMAIL`)
+- `reject_reason` – powód odrzucenia (kody z sekcji 4)
+- przy ponownym uruchomieniu paczki jej poprzednie odrzuty są usuwane i zapisywane od nowa
 - `rejected_at` – czas odrzucenia
 - wiersz w `stg_sales_raw` pozostaje bez zmian (staging przechowuje dane surowe)
 

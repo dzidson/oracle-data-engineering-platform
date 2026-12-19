@@ -3,10 +3,10 @@ CREATE TABLE t_log_file (
     load_id        NUMBER,
     process_name   VARCHAR2(100),
     procedure_name VARCHAR2(100),
-    log_type       VARCHAR2(20),
+    log_type       VARCHAR2(20) NOT NULL,
     directory_name VARCHAR2(100),
-    file_name      VARCHAR2(255),
-    status         VARCHAR2(20),
+    file_name      VARCHAR2(255) NOT NULL,
+    status         VARCHAR2(20) NOT NULL,
     message_count  NUMBER DEFAULT 0,
     created_at     DATE DEFAULT SYSDATE,
     closed_at      DATE
@@ -21,3 +21,7 @@ ADD CONSTRAINT ck_t_log_file_type CHECK (log_type IN ('DEBUG','INFO','WARNING','
 
 ALTER TABLE t_log_file
 ADD CONSTRAINT ck_t_log_file_status CHECK (status IN ('CREATED','WRITTEN','FAILED'));
+
+-- Duplikat pliku logu ma dać błąd, a nie cichy drugi wiersz
+ALTER TABLE t_log_file
+ADD CONSTRAINT uk_t_log_file_name UNIQUE (file_name);

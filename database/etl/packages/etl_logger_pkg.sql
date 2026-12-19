@@ -1,4 +1,8 @@
 CREATE OR REPLACE PACKAGE etl_logger_pkg AS
+    -- Historia zmian:
+    -- PS 2026-04-04 Utworzenie pakietu.
+    -- PS 2026-12-18 Poziomy INFO i WARNING, log_exception, próg LOG_LEVEL; get_log_file_id przeniesione z etl_util_pkg.
+
     PROCEDURE log_debug (
         p_load_id        IN NUMBER,
         p_process_name   IN VARCHAR2,
