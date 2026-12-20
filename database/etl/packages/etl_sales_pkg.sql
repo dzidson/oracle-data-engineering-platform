@@ -2,6 +2,7 @@ CREATE OR REPLACE PACKAGE etl_sales_pkg AS
     -- Historia zmian:
     -- PS 2026-01-12 Utworzenie specyfikacji pakietu.
     -- PS 2026-12-19 Body: walidacja przez v_stg_sales_checked, SCD1 wymiarów, ładowanie faktu z kontrolą -20021.
+    -- PS 2026-12-19 Komunikaty błędów i logów po polsku.
 
     -- Główna procedura uruchamiająca ETL dla jednej paczki
     PROCEDURE run_etl (p_load_id IN NUMBER);
@@ -37,7 +38,7 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
             s.load_id = p_load_id;
 
         IF v_rows_read = 0 THEN
-            raise_application_error(-20020, 'No staging rows for load_id=' || p_load_id);
+            raise_application_error(-20020, 'Brak wierszy w stagingu dla load_id=' || p_load_id);
         END IF;
 
         -- ponowne uruchomienie paczki nie może dublować odrzutów
@@ -82,14 +83,14 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
 
         v_rows_rejected := SQL%rowcount;
         etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name,
-                                'Rows read: '
+                                'Wiersze odczytane: '
                                 || v_rows_read
-                                || ', rows rejected: '
+                                || ', odrzucone: '
                                 || v_rows_rejected);
 
         IF v_rows_rejected > 0 THEN
             etl_logger_pkg.log_warning(p_load_id, c_process_name, c_procedure_name,
-                                       v_rows_rejected || ' row(s) rejected - see stg_sales_rejected');
+                                       'Odrzucone wiersze: ' || v_rows_rejected || ' - szczegóły w stg_sales_rejected');
         END IF;
 
     EXCEPTION
@@ -148,7 +149,7 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
               'UNKNOWN',
               sysdate );
 
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Rows merged: ' || SQL%rowcount);
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Wiersze scalone (MERGE): ' || SQL%rowcount);
     EXCEPTION
         WHEN OTHERS THEN
             etl_logger_pkg.log_exception(p_load_id, c_process_name, c_procedure_name);
@@ -203,7 +204,7 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
               'UNKNOWN',
               sysdate );
 
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Rows merged: ' || SQL%rowcount);
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Wiersze scalone (MERGE): ' || SQL%rowcount);
     EXCEPTION
         WHEN OTHERS THEN
             etl_logger_pkg.log_exception(p_load_id, c_process_name, c_procedure_name);
@@ -249,7 +250,7 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
                   ELSE 'N'
               END );
 
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Rows inserted: ' || SQL%rowcount);
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Wiersze wstawione: ' || SQL%rowcount);
     EXCEPTION
         WHEN OTHERS THEN
             etl_logger_pkg.log_exception(p_load_id, c_process_name, c_procedure_name);
@@ -327,10 +328,10 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
             );
 
         IF v_rows_missing > 0 THEN
-            raise_application_error(-20021, v_rows_missing || ' valid row(s) not loaded to fact_sales (dimension lookup failed)');
+            raise_application_error(-20021, 'Poprawne wiersze niezaładowane do fact_sales (brak dopasowania w wymiarach): ' || v_rows_missing);
         END IF;
 
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Rows inserted: ' || v_rows_inserted);
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Wiersze wstawione: ' || v_rows_inserted);
     EXCEPTION
         WHEN OTHERS THEN
             etl_logger_pkg.log_exception(p_load_id, c_process_name, c_procedure_name);
@@ -342,14 +343,14 @@ CREATE OR REPLACE PACKAGE BODY etl_sales_pkg AS
     ) IS
         c_procedure_name CONSTANT VARCHAR2(30) := 'RUN_ETL';
     BEGIN
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'ETL started');
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Start ETL');
         validate_stage(p_load_id);
         -- wymiary przed faktem (docs/mapping.md, sekcja 10)
         load_dim_customer(p_load_id);
         load_dim_product(p_load_id);
         load_dim_date(p_load_id);
         load_fact_sales(p_load_id);
-        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'ETL finished');
+        etl_logger_pkg.log_info(p_load_id, c_process_name, c_procedure_name, 'Koniec ETL');
     END run_etl;
 
 END etl_sales_pkg;

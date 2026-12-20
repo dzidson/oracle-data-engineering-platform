@@ -3,6 +3,7 @@ CREATE OR REPLACE PACKAGE etl_util_pkg AS
     -- PS 2026-04-04 Utworzenie pakietu.
     -- PS 2026-12-18 Dodane format_error i wyjątki -20001/-20002; get_log_file_id przeniesione do etl_logger_pkg.
     -- PS 2026-12-18 get_param na SELECT INTO; backtrace w format_error bez końcowego znaku nowej linii.
+    -- PS 2026-12-19 Komunikaty błędów i logów po polsku.
 
     -- Wyjątki publiczne, żeby wywołujący mógł je złapać po nazwie
     e_param_not_found EXCEPTION;
@@ -39,12 +40,12 @@ CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
             tp.param_name = p_param_name;
 
         IF v_active = 'N' THEN
-            raise_application_error(-20002, 'Parameter is inactive: ' || p_param_name);
+            raise_application_error(-20002, 'Parametr jest nieaktywny: ' || p_param_name);
         END IF;
         RETURN v_param_value;
     EXCEPTION
         WHEN no_data_found THEN
-            raise_application_error(-20001, 'Parameter not found: ' || p_param_name);
+            raise_application_error(-20001, 'Nie znaleziono parametru: ' || p_param_name);
     END get_param;
 
     FUNCTION format_error RETURN VARCHAR2 IS

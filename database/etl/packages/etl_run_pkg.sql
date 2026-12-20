@@ -1,6 +1,7 @@
 CREATE OR REPLACE PACKAGE etl_run_pkg AS
     -- Historia zmian:
     -- PS 2026-12-19 Utworzenie pakietu: start_run z kontrolą statusu paczki, p_force i historią w t_etl_run_hist.
+    -- PS 2026-12-19 Komunikaty błędów i logów po polsku.
 
     -- Jedyny punkt wejścia procesów ETL: sprawdza status paczki, uruchamia proces, zapisuje historię.
     -- Zarządza transakcją (COMMIT / ROLLBACK), więc nie wywołuj go w trakcie własnej transakcji.
@@ -33,11 +34,11 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
             tp.process_name = p_process_name;
 
         IF v_is_active = 'N' THEN
-            raise_application_error(-20011, 'Process is inactive: ' || p_process_name);
+            raise_application_error(-20011, 'Proces jest nieaktywny: ' || p_process_name);
         END IF;
     EXCEPTION
         WHEN no_data_found THEN
-            raise_application_error(-20010, 'Process not found: ' || p_process_name);
+            raise_application_error(-20010, 'Nie znaleziono procesu: ' || p_process_name);
     END check_process;
 
     FUNCTION get_last_status (
@@ -83,7 +84,7 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
         -- uk_t_etl_run_hist_running: inna sesja wystartowała tę paczkę w międzyczasie
         WHEN dup_val_on_index THEN
             ROLLBACK;
-            raise_application_error(-20012, 'Load is already running: '
+            raise_application_error(-20012, 'Paczka jest już w trakcie przetwarzania: '
                                             || p_process_name
                                             || ', load_id='
                                             || p_load_id);
@@ -117,7 +118,7 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
             WHEN 'ETL_SALES' THEN
                 etl_sales_pkg.run_etl(p_load_id);
             ELSE
-                raise_application_error(-20013, 'No implementation for process: ' || p_process_name);
+                raise_application_error(-20013, 'Brak implementacji procesu: ' || p_process_name);
         END CASE;
     END run_process;
 
@@ -131,33 +132,33 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
         v_error       t_etl_run_hist.error_message%TYPE;
     BEGIN
         IF p_load_id IS NULL THEN
-            raise_application_error(-20014, 'Invalid parameter: p_load_id is null');
+            raise_application_error(-20014, 'Niepoprawny parametr: p_load_id jest pusty');
         END IF;
         IF p_force IS NULL OR p_force NOT IN ( 'Y', 'N' ) THEN
-            raise_application_error(-20014, 'Invalid parameter: p_force must be Y or N');
+            raise_application_error(-20014, 'Niepoprawny parametr: p_force musi mieć wartość Y lub N');
         END IF;
         check_process(p_process_name);
         v_last_status := get_last_status(p_process_name, p_load_id);
         IF v_last_status = 'RUNNING' THEN
-            raise_application_error(-20012, 'Load is already running: '
+            raise_application_error(-20012, 'Paczka jest już w trakcie przetwarzania: '
                                             || p_process_name
                                             || ', load_id='
                                             || p_load_id
-                                            || '. If the session died, set the run to FAILED manually.');
+                                            || '. Jeśli sesja została przerwana, ustaw ręcznie status FAILED.');
         END IF;
 
         IF v_last_status = 'SUCCESS' AND p_force = 'N' THEN
             etl_logger_pkg.log_warning(p_load_id, p_process_name, c_procedure_name,
-                                       'Load already processed successfully - skipped. Use p_force => ''Y'' to rerun.');
+                                       'Paczka została już poprawnie przetworzona - pominięto. Użyj p_force => ''Y'', aby uruchomić ponownie.');
             RETURN;
         END IF;
 
         v_run_id := insert_running(p_process_name, p_load_id);
         etl_logger_pkg.log_info(p_load_id, p_process_name, c_procedure_name,
-                                'Run started: run_id='
+                                'Start uruchomienia: run_id='
                                 || v_run_id
-                                || ', previous status='
-                                || nvl(v_last_status, 'NONE')
+                                || ', poprzedni status='
+                                || nvl(v_last_status, 'BRAK')
                                 || ', force='
                                 || p_force);
 
@@ -179,7 +180,7 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
                 ROLLBACK;
                 mark_failed(v_run_id, v_error);
                 etl_logger_pkg.log_error(p_load_id, p_process_name, c_procedure_name,
-                                         'Run failed: run_id='
+                                         'Uruchomienie nieudane: run_id='
                                          || v_run_id
                                          || ' | '
                                          || v_error);
@@ -187,7 +188,7 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
         END;
 
         etl_logger_pkg.log_info(p_load_id, p_process_name, c_procedure_name,
-                                'Run finished: run_id='
+                                'Koniec uruchomienia: run_id='
                                 || v_run_id
                                 || ', status=SUCCESS');
     END start_run;

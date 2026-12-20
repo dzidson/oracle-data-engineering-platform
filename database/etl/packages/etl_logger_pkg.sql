@@ -2,6 +2,7 @@ CREATE OR REPLACE PACKAGE etl_logger_pkg AS
     -- Historia zmian:
     -- PS 2026-04-04 Utworzenie pakietu.
     -- PS 2026-12-18 Poziomy INFO i WARNING, log_exception, próg LOG_LEVEL; get_log_file_id przeniesione z etl_util_pkg.
+    -- PS 2026-12-19 Komunikaty błędów i logów po polsku.
 
     PROCEDURE log_debug (
         p_load_id        IN NUMBER,
@@ -167,7 +168,7 @@ CREATE OR REPLACE PACKAGE BODY etl_logger_pkg AS
     EXCEPTION
         -- błąd logowania nie może przerwać procesu ETL, dlatego nie propagujemy wyjątku
         WHEN OTHERS THEN
-            dbms_output.put_line('ETL_LOGGER_PKG.WRITE_LOG failed: ' || etl_util_pkg.format_error);
+            dbms_output.put_line('ETL_LOGGER_PKG.WRITE_LOG - błąd zapisu logu: ' || etl_util_pkg.format_error);
             IF utl_file.is_open(v_file_handle) THEN
                 utl_file.fclose(v_file_handle);
             END IF;
@@ -184,7 +185,7 @@ CREATE OR REPLACE PACKAGE BODY etl_logger_pkg AS
                 -- ROLLBACK zamyka transakcję autonomiczną, inaczej ORA-06519
                 WHEN OTHERS THEN
                     ROLLBACK;
-                    dbms_output.put_line('ETL_LOGGER_PKG.WRITE_LOG status update failed: ' || etl_util_pkg.format_error);
+                    dbms_output.put_line('ETL_LOGGER_PKG.WRITE_LOG - błąd aktualizacji statusu: ' || etl_util_pkg.format_error);
             END;
 
     END write_log;
