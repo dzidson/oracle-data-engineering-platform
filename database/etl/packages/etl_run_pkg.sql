@@ -1,6 +1,7 @@
 CREATE OR REPLACE PACKAGE etl_run_pkg AS
     -- Historia zmian:
     -- PS 2026-12-19 Utworzenie pakietu: start_run z kontrolą statusu paczki, p_force i historią w t_etl_run_hist.
+    -- PS 2026-12-20 Dodany proces EXTRACT_FILE (wczytanie pliku CSV przez etl_file_loader_pkg).
     -- PS 2026-12-19 Komunikaty błędów i logów po polsku.
 
     -- Jedyny punkt wejścia procesów ETL: sprawdza status paczki, uruchamia proces, zapisuje historię.
@@ -115,6 +116,8 @@ CREATE OR REPLACE PACKAGE BODY etl_run_pkg AS
     BEGIN
         -- statyczne wywołania zamiast dynamicznego SQL: kompilator sprawdza nazwy i parametry
         CASE p_process_name
+            WHEN 'EXTRACT_FILE' THEN
+                etl_file_loader_pkg.run_extract(p_load_id);
             WHEN 'ETL_SALES' THEN
                 etl_sales_pkg.run_etl(p_load_id);
             ELSE

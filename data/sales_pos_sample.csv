@@ -1,0 +1,14 @@
+src_sale_id,sale_date,customer_name,customer_email,product_code,product_name,quantity,unit_price,store_name
+P1001,2026-03-02,Jan Kowalski,jan.kowalski@example.com,SKU-100,Kubek ceramiczny,2,19.99,Sklep Warszawa
+P1002,2026-03-02,Anna Nowak,anna.nowak@example.com,SKU-200,Herbata zielona,1,12.50,Sklep Warszawa
+P1003,2026-03-03,"  Piotr Wiśniewski ","Piotr.Wisniewski@Example.com ",SKU-100,Kubek ceramiczny,3,19.99,Sklep Kraków
+P1004,2026-03-03,Maria Zielińska,maria.z@example.com,SKU-300,"Zeszyt A5, 60 kartek",5,7.00,Sklep Kraków
+P1005,2026-03-04,Jan Kowalski,jan.kowalski@example.com,SKU-200,Herbata zielona,2,12.50,Sklep Warszawa
+P1006,2026-03-04,Ewa Lis,,SKU-100,Kubek ceramiczny,1,19.99,Sklep Gdańsk
+P1007,2026-03-05,Adam Bury,adam.bury@example.com,SKU-300,Zeszyt A5,0,7.00,Sklep Gdańsk
+P1008,2026-03-05,Adam Bury,adam.bury@example.com,SKU-300,Zeszyt A5,abc,7.00,Sklep Gdańsk
+P1009,2026-13-45,Kasia Maj,kasia.maj@example.com,SKU-100,Kubek ceramiczny,1,19.99,Sklep Gdańsk
+P1010,2026-03-06,Tomasz Lew,tomasz.lew@example.com,SKU-200,Herbata zielona,1,"12,50",Sklep Poznań
+P1011,2026-03-06,Olga Kot,olga.kot@example.com,SKU-200,Herbata zielona,1,12.50,Sklep Poznań
+P1011,2026-03-06,Olga Kot,olga.kot@example.com,SKU-200,Herbata zielona,1,12.50,Sklep Poznań
+,2026-03-07,Bez Identyfikatora,bez.id@example.com,SKU-100,Kubek ceramiczny,1,19.99,Sklep Poznań

@@ -55,3 +55,36 @@ VALUES
       sysdate );
 
 COMMIT;
+
+-- Katalogi plików CSV; FILE_WORK_DIRECTORY musi odpowiadać DEFAULT DIRECTORY tabel ext_*
+MERGE INTO t_params tp
+USING (
+    SELECT
+        'FILE_IN_DIRECTORY' AS param_name,
+        'D_ETL_IN' AS param_value,
+        'Oracle DIRECTORY z plikami wejściowymi (inbox)' AS param_desc
+    FROM
+        dual
+    UNION ALL
+    SELECT
+        'FILE_WORK_DIRECTORY',
+        'D_ETL_WORK',
+        'Oracle DIRECTORY z kopią roboczą pliku czytaną przez tabelę zewnętrzną'
+    FROM
+        dual
+) src ON ( tp.param_name = src.param_name )
+WHEN NOT MATCHED THEN
+INSERT (
+    param_name,
+    param_value,
+    param_desc,
+    is_active,
+    created_at )
+VALUES
+    ( src.param_name,
+      src.param_value,
+      src.param_desc,
+      'Y',
+      sysdate );
+
+COMMIT;

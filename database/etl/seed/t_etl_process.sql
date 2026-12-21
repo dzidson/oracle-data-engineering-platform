@@ -5,6 +5,12 @@ USING (
         'Ładowanie paczki sprzedaży: staging -> model STAR' AS process_desc
     FROM
         dual
+    UNION ALL
+    SELECT
+        'EXTRACT_FILE',
+        'Wczytanie pliku CSV z katalogu wejściowego do stg_sales_raw'
+    FROM
+        dual
 ) src ON ( tp.process_name = src.process_name )
 WHEN NOT MATCHED THEN
 INSERT (
